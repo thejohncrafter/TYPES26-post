@@ -13,7 +13,13 @@ open import TT.SyntacticLemmas.SubRew public
 open import TT.SyntacticLemmas.RewWkn public
 open import TT.SyntacticLemmas.RewSub public
 open import TT.SyntacticLemmas.RewRew public
+
 open import TT.SyntacticLemmas.WknRew public
 
 open import TT.SyntacticLemmas.RewId public
+
 open import TT.SyntacticLemmas.RewComp public
+
+open import TT.SyntacticLemmas.NxtOps public
+open import TT.SyntacticLemmas.SubOps public
+open import TT.SyntacticLemmas.RewOps public

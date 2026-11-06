@@ -10,16 +10,16 @@ data OpKnd : Set
 data IsWkn : (knd : OpKnd) → Set
 
 data OpKnd where
-  is-rew : OpKnd
   is-wkn : OpKnd
   is-sub : (knd : OpKnd) → IsWkn knd → OpKnd
+  is-rew : (knd : OpKnd) → IsWkn knd → OpKnd
 
 data IsWkn where
   is-wkn : IsWkn is-wkn
 
-pattern Rew = is-rew
 pattern Wkn = is-wkn
 pattern Sub = is-sub is-wkn is-wkn
+pattern Rew = is-rew is-wkn is-wkn
 
 {- *** -}
 
