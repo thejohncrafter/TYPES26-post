@@ -61,6 +61,26 @@ private
     → Γ ⊢ u ∷ B
   cast-trm-typing refl refl t∷ = t∷
 
+{- *** -}
+
+data SubRes-Typing {Γ : Ctx} (A : Typ Γ) : (x : Var Γ ⊎ Trm Γ) → Set where
+  inl : {v : Var Γ} → var-typ v ≅ A      → SubRes-Typing A (inj₁ v)
+  inr : {t : Trm Γ} → Γ ⊢ A → Γ ⊢ t ∷ A  → SubRes-Typing A (inj₂ t)
+
+data RewRes-Typing {Γ : Ctx} (v : Var Γ) (A : Typ Γ) : Set where
+  inj₁ : var-typ v ≅ A → RewRes-Typing v A
+  inj₂ : Γ ⊢ var-typ v
+       → Γ ⊢ A
+       → Γ ⊢ var-typ v ≡ A
+       → RewRes-Typing {Γ} v A
+
+opres-typing : (knd : OpKnd) {Γ : Ctx} (x : opres knd Γ) (A : Typ Γ) → Set
+opres-typing Wkn v A = var-typ v ≅ A
+opres-typing Sub x A = SubRes-Typing A x
+opres-typing Rew v A = RewRes-Typing v A
+
+{- *** -}
+
 ops-typ-eqv : {knd : OpKnd} {Γ : Ctx} {A B : Typ Γ}             {σ : Ops knd Γ} (A≡B : Γ ⊢ A ≡ B)     (⊢σ∷ : Γ ⊢ σ ∷ops) → Γ [ σ ] ⊢ A [ σ ] ≡ B [ σ ]
 ops-trm-eqv : {knd : OpKnd} {Γ : Ctx} {t u : Trm Γ} {A : Typ Γ} {σ : Ops knd Γ} (t≡u : Γ ⊢ t ≡ u ∷ A) (⊢σ∷ : Γ ⊢ σ ∷ops) → Γ [ σ ] ⊢ t [ σ ] ≡ u [ σ ] ∷ A [ σ ]
 
@@ -81,6 +101,38 @@ instance
   _[_] ⦃ denote-ops-typ-typing ⦄ = ops-typ-typing
   denote-ops-trm-typing : {knd : OpKnd} {Γ : Ctx} {A : Typ Γ} {t : Trm Γ} {σ : Ops knd Γ} → OpsNotation (Γ ⊢ t ∷ A) (λ _ → Γ ⊢ σ ∷ops) (λ _ _ → Γ [ σ ] ⊢ t [ σ ] ∷ A [ σ ])
   _[_] ⦃ denote-ops-trm-typing ⦄ = ops-trm-typing
+
+{- *** -}
+
+opres-typing^zro : (knd : OpKnd) {Γ : Ctx} (A : Typ Γ) → opres-typing knd (opres^zro A) (A [ wkn A ])
+opres-typing^zro Wkn A = refl
+opres-typing^zro Sub A = inl refl
+opres-typing^zro Rew A = inj₁ refl
+
+opres-typing^nxt : (knd : OpKnd)
+                 → {Γ : Ctx} {A T : Typ Γ} {x : opres knd Γ}
+                 → Γ ⊢ → Γ ⊢ A
+                 → opres-typing knd x T
+                 → opres-typing knd (opres^nxt x A) (T [ wkn A ])
+opres-typing^nxt Wkn Γ⊢ ⊢A refl                   = refl
+opres-typing^nxt Sub Γ⊢ ⊢A (inl refl)             = inl refl
+opres-typing^nxt Sub Γ⊢ ⊢A (inr ⊢T t∷)            = inr (⊢T [ [wkn] Γ⊢ ⊢A ]) (t∷ [ [wkn] Γ⊢ ⊢A ])
+opres-typing^nxt Rew Γ⊢ ⊢A (inj₁ typv≡A)          = inj₁ (≅-ops-typ refl typv≡A refl)
+opres-typing^nxt Rew Γ⊢ ⊢A (inj₂ ⊢typv ⊢T typv≡T) = inj₂ (⊢typv [ [wkn] Γ⊢ ⊢A ]) (⊢T [ [wkn] Γ⊢ ⊢A ]) (typv≡T [ [wkn] Γ⊢ ⊢A ])
+
+opres-typing^into : {knd : OpKnd}
+                  → {Γ : Ctx}         → Γ ⊢
+                  → {B : Typ Γ}       → Γ ⊢ B
+                  → {A : Typ Γ}       → Γ ⊢ A ≡ B
+                  → (x : opres knd Γ) → opres-typing knd x A
+                  → Γ ⊢ opres^into x B ∷ B
+opres-typing^into {Wkn} Γ⊢ ⊢B A≡B v refl = [`] Γ⊢ ⊢B A≡B
+opres-typing^into {Sub} Γ⊢ ⊢B A≡B (inj₁ v) (inl refl) = [`] Γ⊢ ⊢B A≡B
+opres-typing^into {Sub} Γ⊢ ⊢B A≡B (inj₂ t) (inr ⊢A t∷) = conv Γ⊢ ⊢A ⊢B t∷ A≡B
+opres-typing^into {Rew} Γ⊢ ⊢B A≡B x (inj₁ refl)   = [`] Γ⊢ ⊢B A≡B
+opres-typing^into {Rew} Γ⊢ ⊢B A≡B x (inj₂ ⊢typv ⊢A typv≡A) = [`] Γ⊢ ⊢B (trans Γ⊢ ⊢typv ⊢A ⊢B typv≡A A≡B)
+
+{- *** -}
 
 ops-typ-eqv (refl Γ⊢ ⊢A)                ⊢σ∷ = refl (Γ⊢ [ ⊢σ∷ ]) (⊢A [ ⊢σ∷ ])
 ops-typ-eqv (trans Γ⊢ ⊢A ⊢B ⊢C A≡B B≡C) ⊢σ∷ = trans (Γ⊢ [ ⊢σ∷ ]) (⊢A [ ⊢σ∷ ]) (⊢B [ ⊢σ∷ ]) (⊢C [ ⊢σ∷ ]) (A≡B [ ⊢σ∷ ]) (B≡C [ ⊢σ∷ ])
@@ -193,48 +245,12 @@ ops-trm-eqv {σ = σ} (·₄ {Γ} Γ⊢ {A} ⊢A {F} ⊢F f∷ {t} t∷ u∷ t�
   where ⊢σ↑∷ : Γ , A ⊢ σ , _ ∷ops
         ⊢σ↑∷ = [,] Γ⊢ ⊢σ∷ ⊢A
 
+{- *** -}
+
 ops-ctx-typing Γ⊢          ([wkn] _ ⊢A)       = [,] Γ⊢ ⊢A
 ops-ctx-typing ([,] Γ⊢ ⊢A) ([sub] _ _ t∷)     = Γ⊢
 ops-ctx-typing ([,] Γ⊢ ⊢A) ([rew] _ _ ⊢B A≡B) = [,] Γ⊢ ⊢B
 ops-ctx-typing ([,] Γ⊢ ⊢A) ([,] _ ⊢σ∷ _)      = [,] (Γ⊢ [ ⊢σ∷ ]) (⊢A [ ⊢σ∷ ])
-
-ops-typ-typing ([Π] Γ⊢ ⊢A ⊢F) ⊢σ∷ = [Π] (Γ⊢ [ ⊢σ∷ ]) (⊢A [ ⊢σ∷ ]) (⊢F [ [,] Γ⊢ ⊢σ∷ ⊢A ])
-ops-typ-typing ([U] Γ⊢)       ⊢σ∷ = [U] (Γ⊢ [ ⊢σ∷ ])
-ops-typ-typing ([E] Γ⊢ t∷)    ⊢σ∷ = [E] (Γ⊢ [ ⊢σ∷ ]) (t∷ [ ⊢σ∷ ])
-
-{- *** -}
-
-data Var⊎Trm-Typing {Γ : Ctx} (A : Typ Γ) : (x : Var Γ ⊎ Trm Γ) → Set where
-  inl : {v : Var Γ} → var-typ v ≅ A      → Var⊎Trm-Typing A (inj₁ v)
-  inr : {t : Trm Γ} → Γ ⊢ A → Γ ⊢ t ∷ A  → Var⊎Trm-Typing A (inj₂ t)
-
-data RewRes-Typing {Γ : Ctx} (v : Var Γ) (A : Typ Γ) : Set where
-  inj₁ : var-typ v ≅ A → RewRes-Typing v A
-  inj₂ : Γ ⊢ var-typ v
-       → Γ ⊢ A
-       → Γ ⊢ var-typ v ≡ A
-       → RewRes-Typing {Γ} v A
-
-opres-typing : (knd : OpKnd) {Γ : Ctx} (x : opres knd Γ) (A : Typ Γ) → Set
-opres-typing Wkn v A = var-typ v ≅ A
-opres-typing Sub x A = Var⊎Trm-Typing A x
-opres-typing Rew v A = RewRes-Typing v A
-
-opres-typing^zro : (knd : OpKnd) {Γ : Ctx} (A : Typ Γ) → opres-typing knd (opres^zro A) (A [ wkn A ])
-opres-typing^zro Wkn A = refl
-opres-typing^zro Sub A = inl refl
-opres-typing^zro Rew A = inj₁ refl
-
-opres-typing^nxt : (knd : OpKnd)
-                 → {Γ : Ctx} {A T : Typ Γ} {x : opres knd Γ}
-                 → Γ ⊢ → Γ ⊢ A
-                 → opres-typing knd x T
-                 → opres-typing knd (opres^nxt x A) (T [ wkn A ])
-opres-typing^nxt Wkn Γ⊢ ⊢A refl                   = refl
-opres-typing^nxt Sub Γ⊢ ⊢A (inl refl)             = inl refl
-opres-typing^nxt Sub Γ⊢ ⊢A (inr ⊢T t∷)            = inr (⊢T [ [wkn] Γ⊢ ⊢A ]) (t∷ [ [wkn] Γ⊢ ⊢A ])
-opres-typing^nxt Rew Γ⊢ ⊢A (inj₁ typv≡A)          = inj₁ (≅-ops-typ refl typv≡A refl)
-opres-typing^nxt Rew Γ⊢ ⊢A (inj₂ ⊢typv ⊢T typv≡T) = inj₂ (⊢typv [ [wkn] Γ⊢ ⊢A ]) (⊢T [ [wkn] Γ⊢ ⊢A ]) (typv≡T [ [wkn] Γ⊢ ⊢A ])
 
 ops-var-typing : {knd : OpKnd} {Γ : Ctx} (v : Var Γ) (σ : Ops knd Γ) → Γ ⊢ σ ∷ops → Γ [ σ ] ⊢ → opres-typing knd (v [ σ ]) (var-typ v [ σ ])
 ops-var-typing v     (wkn A)   _ _
@@ -258,27 +274,17 @@ ops-var-typing (s v) (rew A B) ([rew] Γ⊢ ⊢A ⊢B B≡A) _
   rewrite ≅-to-≡ (wkn-rew-typ (var-typ v) A B 𝟙)
   = inj₁ refl
 ops-var-typing {knd = knd}
-            z     (σ , A) ([,] Γ⊢ ⊢σ∷ ⊢A) ([,] Γ[σ]⊢ Γ[σ]⊢A[σ])
+               z     (σ , A) ([,] Γ⊢ ⊢σ∷ ⊢A) ([,] Γ[σ]⊢ Γ[σ]⊢A[σ])
   rewrite ≅-to-≡ (nxt-ops-typ A σ A 𝟙)
   = opres-typing^zro knd (A [ σ ])
 ops-var-typing {knd = knd}
-            (s v) (σ , A) ([,] Γ⊢ ⊢σ∷ ⊢A) ([,] Γ[σ]⊢ Γ[σ]⊢A[σ])
+               (s v) (σ , A) ([,] Γ⊢ ⊢σ∷ ⊢A) ([,] Γ[σ]⊢ Γ[σ]⊢A[σ])
   rewrite ≅-to-≡ (nxt-ops-typ (var-typ v) σ A 𝟙)
   = opres-typing^nxt knd Γ[σ]⊢ Γ[σ]⊢A[σ] (ops-var-typing v σ ⊢σ∷ Γ[σ]⊢)
 
-opres-typing^into : {knd : OpKnd}
-                  → {Γ : Ctx}         → Γ ⊢
-                  → {B : Typ Γ}       → Γ ⊢ B
-                  → {A : Typ Γ}       → Γ ⊢ A ≡ B
-                  → (x : opres knd Γ) → opres-typing knd x A
-                  → Γ ⊢ opres^into x B ∷ B
-opres-typing^into {Wkn} Γ⊢ ⊢B A≡B v refl = [`] Γ⊢ ⊢B A≡B
-opres-typing^into {Sub} Γ⊢ ⊢B A≡B (inj₁ v) (inl refl) = [`] Γ⊢ ⊢B A≡B
-opres-typing^into {Sub} Γ⊢ ⊢B A≡B (inj₂ t) (inr ⊢A t∷) = conv Γ⊢ ⊢A ⊢B t∷ A≡B
-opres-typing^into {Rew} Γ⊢ ⊢B A≡B x (inj₁ refl)   = [`] Γ⊢ ⊢B A≡B
-opres-typing^into {Rew} Γ⊢ ⊢B A≡B x (inj₂ ⊢typv ⊢A typv≡A) = [`] Γ⊢ ⊢B (trans Γ⊢ ⊢typv ⊢A ⊢B typv≡A A≡B)
-
-{- *** -}
+ops-typ-typing ([Π] Γ⊢ ⊢A ⊢F) ⊢σ∷ = [Π] (Γ⊢ [ ⊢σ∷ ]) (⊢A [ ⊢σ∷ ]) (⊢F [ [,] Γ⊢ ⊢σ∷ ⊢A ])
+ops-typ-typing ([U] Γ⊢)       ⊢σ∷ = [U] (Γ⊢ [ ⊢σ∷ ])
+ops-typ-typing ([E] Γ⊢ t∷)    ⊢σ∷ = [E] (Γ⊢ [ ⊢σ∷ ]) (t∷ [ ⊢σ∷ ])
 
 ops-trm-typing {σ = σ}
                (conv Γ⊢ ⊢A ⊢B t∷ A≡B)
