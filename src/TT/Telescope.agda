@@ -10,28 +10,28 @@ data Telescope : (Γ Δ : Ctx) → Set where
 
 record Extendable (F : Ctx → Set) : Set where
   field
-    tele : {Γ Δ : Ctx} → Telescope Γ Δ → F Γ → F Δ
+    _⧺_ : {Γ Δ : Ctx} → F Γ → Telescope Γ Δ → F Δ
 
 open Extendable {{...}} public
 
-tele-ops : {knd : OpKnd} {Γ Δ : Ctx} → Telescope Γ Δ → Ops knd Γ → Ops knd Δ
+tele-ops : {knd : OpKnd} {Γ Δ : Ctx} → Ops knd Γ → Telescope Γ Δ → Ops knd Δ
 
 instance
   denote-tele-ops : {knd : OpKnd} → Extendable (Ops knd)
-  tele ⦃ denote-tele-ops ⦄ = tele-ops
+  _⧺_ ⦃ denote-tele-ops ⦄ = tele-ops
 
-{-# DISPLAY tele-ops = tele #-}
+{-# DISPLAY tele-ops = _⧺_ #-}
 
-tele-ops 𝟙        σ = σ
-tele-ops (te , A) σ = tele te σ , A
+tele-ops σ 𝟙        = σ
+tele-ops σ (te , A) = σ ⧺ te , A
 
-ops-telescope : {knd : OpKnd} {Γ Δ : Ctx} (te : Telescope Γ Δ) (σ : Ops knd Γ) → Telescope (Γ [ σ ]) (Δ [ tele te σ ])
+ops-telescope : {knd : OpKnd} {Γ Δ : Ctx} (te : Telescope Γ Δ) (σ : Ops knd Γ) → Telescope (Γ [ σ ]) (Δ [ σ ⧺ te ])
 
 instance
-  denote-ops-telescope : {knd : OpKnd} {Γ Δ : Ctx} → OpsNotation (Telescope Γ Δ) (λ _ → Ops knd Γ) (λ te σ → Telescope (Γ [ σ ]) (Δ [ tele te σ ]))
+  denote-ops-telescope : {knd : OpKnd} {Γ Δ : Ctx} → OpsNotation (Telescope Γ Δ) (λ _ → Ops knd Γ) (λ te σ → Telescope (Γ [ σ ]) (Δ [ σ ⧺ te ]))
   _[_] ⦃ denote-ops-telescope ⦄ = ops-telescope
 
 {-# DISPLAY ops-telescope = _[_] #-}
 
 ops-telescope 𝟙        σ = 𝟙
-ops-telescope (te , A) σ = te [ σ ] , A [ tele te σ ]
+ops-telescope (te , A) σ = te [ σ ] , A [ σ ⧺ te ]

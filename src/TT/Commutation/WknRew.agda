@@ -1,10 +1,10 @@
-module TT.SyntacticLemmas.WknRew where
+module TT.Commutation.WknRew where
 
 open import Relation.Binary.HeterogeneousEquality using (_≅_; refl)
 open Relation.Binary.HeterogeneousEquality.≅-Reasoning
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 
-open import TT.SyntacticLemmas.GenericLemma
+open import TT.Commutation.GenericLemma
 
 private
   data Data : (Γ : Ctx) → Set where
@@ -33,16 +33,16 @@ wkn-rew-ctx
   : (Δ : Ctx)
   → {Γ : Ctx} (T₁ T₂ : Typ Γ)
   → (te : Telescope Γ Δ)
-  → Δ [ tele te (wkn T₁) ] [ tele (te [ wkn T₁ ]) (rew T₁ T₂) ]
-  ≅ Δ [ tele te (wkn T₂) ]
+  → Δ [ wkn T₁ ⧺ te ] [ rew T₁ T₂ ⧺ (te [ wkn T₁ ]) ]
+  ≅ Δ [ wkn T₂ ⧺ te ]
 wkn-rew-ctx Δ T₁ T₂ te = Lemmas.generic-lemma-ctx (mk T₁ T₂) Δ te
 
 wkn-rew-var
   : {Δ : Ctx} (v : Var Δ)
   → {Γ : Ctx} (T₁ T₂ : Typ Γ)
   → (te : Telescope Γ Δ)
-  → v [ tele te (wkn T₁) ] [ tele (te [ wkn T₁ ]) (rew T₁ T₂) ]
-  ≅ v [ tele te (wkn T₂) ]
+  → v [ wkn T₁ ⧺ te ] [ rew T₁ T₂ ⧺ (te [ wkn T₁ ]) ]
+  ≅ v [ wkn T₂ ⧺ te ]
 wkn-rew-var v T₁ T₂ te =
   inj-var⊎trm-inj₁ (wkn-rew-ctx _ T₁ T₂ te)
                    (Lemmas.generic-lemma-var (mk T₁ T₂) v te)
@@ -51,22 +51,22 @@ wkn-rew-typ
   : {Δ : Ctx} (A : Typ Δ)
   → {Γ : Ctx} (T₁ T₂ : Typ Γ)
   → (te : Telescope Γ Δ)
-  → A [ tele te (wkn T₁) ] [ tele (te [ wkn T₁ ]) (rew T₁ T₂) ]
-  ≅ A [ tele te (wkn T₂) ]
+  → A [ wkn T₁ ⧺ te ] [ rew T₁ T₂ ⧺ (te [ wkn T₁ ]) ]
+  ≅ A [ wkn T₂ ⧺ te ]
 wkn-rew-typ A T₁ T₂ te = Lemmas.generic-lemma-typ (mk T₁ T₂) A te
 
 wkn-rew-trm
   : {Δ : Ctx} (t : Trm Δ)
   → {Γ : Ctx} (T₁ T₂ : Typ Γ)
   → (te : Telescope Γ Δ)
-  → t [ tele te (wkn T₁) ] [ tele (te [ wkn T₁ ]) (rew T₁ T₂) ]
-  ≅ t [ tele te (wkn T₂) ]
+  → t [ wkn T₁ ⧺ te ] [ rew T₁ T₂ ⧺ (te [ wkn T₁ ]) ]
+  ≅ t [ wkn T₂ ⧺ te ]
 wkn-rew-trm t T₁ T₂ te = Lemmas.generic-lemma-trm (mk T₁ T₂) t te
 
 wkn-rew-var⊎trm
   : {Δ : Ctx} (x : Var Δ ⊎ Trm Δ)
   → {Γ : Ctx} (T₁ T₂ : Typ Γ)
   → (te : Telescope Γ Δ)
-  → x [ tele te (wkn T₁) ] [ tele (te [ wkn T₁ ]) (rew T₁ T₂) ]
-  ≅ x [ tele te (wkn T₂) ]
+  → x [ wkn T₁ ⧺ te ] [ rew T₁ T₂ ⧺ (te [ wkn T₁ ]) ]
+  ≅ x [ wkn T₂ ⧺ te ]
 wkn-rew-var⊎trm x T₁ T₂ te = Lemmas.generic-lemma-var⊎trm (mk T₁ T₂) x te

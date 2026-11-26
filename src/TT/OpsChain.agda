@@ -73,16 +73,16 @@ instance
 
 {-# DISPLAY ops-chain-var⊎trm = _[_] #-}
 
-tele-ops-chain : {Γ Δ : Ctx} → Telescope Γ Δ → OpsChain Γ → OpsChain Δ
+tele-ops-chain : {Γ Δ : Ctx} → OpsChain Γ → Telescope Γ Δ → OpsChain Δ
 
 instance
   denote-tele-ops-chain : Extendable OpsChain
-  tele ⦃ denote-tele-ops-chain ⦄ = tele-ops-chain
+  _⧺_ ⦃ denote-tele-ops-chain ⦄ = tele-ops-chain
 
-{-# DISPLAY tele-ops-chain = tele #-}
+{-# DISPLAY tele-ops-chain = _⧺_ #-}
 
-tele-ops-chain te end     = end
-tele-ops-chain te (σ ⨟ c) = tele te σ ⨟ tele (te [ σ ]) c
+tele-ops-chain end     te = end
+tele-ops-chain (σ ⨟ c) te = σ ⧺ te ⨟ c ⧺ (te [ σ ])
 
 ops-chain-ctx Γ end     = Γ
 ops-chain-ctx Γ (σ ⨟ c) = Γ [ σ ] [ c ]
@@ -145,7 +145,7 @@ ops-chain-var⊎trm x (σ ⨟ c) = x [ σ ] [ c ]
 
 tele-ops-chain-𝟙
   : {Γ : Ctx} (c : OpsChain Γ)
-  → tele 𝟙 c ≅ c
+  → c ⧺ 𝟙 ≅ c
 tele-ops-chain-𝟙 end     = refl
 tele-ops-chain-𝟙 (σ ⨟ c) = ≅-ops-chain-⨟ refl refl refl (tele-ops-chain-𝟙 c)
 
@@ -189,9 +189,9 @@ cong-ops-chain-var⊎trm-inj₁
   → {Δ : Ctx} {w : Var Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → v [ tele teₗ cₗ ] ≅ w [ tele teᵣ cᵣ ]
-  → inj₁ v [ tele teₗ cₗ ] ≅ inj₁ w [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → v [ cₗ ⧺ teₗ ] ≅ w [ cᵣ ⧺ teᵣ ]
+  → inj₁ v [ cₗ ⧺ teₗ ] ≅ inj₁ w [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-var⊎trm-inj₁ teₗ end     teᵣ end     = λ _ p → p
 cong-ops-chain-var⊎trm-inj₁ teₗ (_⨟_ {kndₗ} σ l) teᵣ end with kndₗ
 ... | Wkn = λ z₁ z₂ → z₂
@@ -217,9 +217,9 @@ cong-ops-chain-var⊎trm-inj₂
   → {Δ : Ctx} {u : Trm Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → t [ tele teₗ cₗ ] ≅ u [ tele teᵣ cᵣ ]
-  → inj₂ t [ tele teₗ cₗ ] ≅ inj₂ u [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → t [ cₗ ⧺ teₗ ] ≅ u [ cᵣ ⧺ teᵣ ]
+  → inj₂ t [ cₗ ⧺ teₗ ] ≅ inj₂ u [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-var⊎trm-inj₂ teₗ end     teᵣ end     = ≅-var⊎trm-inj₂
 cong-ops-chain-var⊎trm-inj₂ teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-var⊎trm-inj₂ (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-var⊎trm-inj₂ teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-var⊎trm-inj₂ teₗ         end (teᵣ [ τ ]) r
@@ -230,9 +230,9 @@ cong-ops-chain-ctx-,
   → {Δ : Ctx} {B : Typ Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → (Γ , A) [ tele (teₗ , A) cₗ ] ≅ (Δ , B) [ tele (teᵣ , B) cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → (Γ , A) [ cₗ ⧺ (teₗ , A) ] ≅ (Δ , B) [ cᵣ ⧺ (teᵣ , B) ]
 cong-ops-chain-ctx-, teₗ end     teᵣ end     = ≅-ctx-,
 cong-ops-chain-ctx-, teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-ctx-, (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-ctx-, teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-ctx-, teₗ         end (teᵣ [ τ ]) r
@@ -243,64 +243,64 @@ cong-ops-chain-var-z
   → {Δ : Ctx} {B : Typ Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → z [ tele (teₗ , A) cₗ ] ≅ z [ tele (teᵣ , B) cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → z [ cₗ ⧺ (teₗ , A) ] ≅ z [ cᵣ ⧺ (teᵣ , B) ]
 cong-ops-chain-var-z {Γ} {A} {Δ} {B}
                      teₗ end              teᵣ end
                      p₁ p₂ = ≅-var⊎trm-inj₁ (≅-ctx-, p₁ p₂) (≅-var-z p₁ p₂)
 cong-ops-chain-var-z {Γ} {A} {Δ} {B}
                      teₗ (_⨟_ {kndₗ} σ l) teᵣ end
                      p₁ p₂ with kndₗ
-... | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ , B) end
+... | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ , B) end
                                         (cong-ops-chain-ctx-, (teₗ [ σ ]) l teᵣ end p₁ p₂)
                                         (cong-ops-chain-var-z (teₗ [ σ ]) l teᵣ end p₁ p₂)
-... | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ , B) end
+... | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ , B) end
                                         (cong-ops-chain-ctx-, (teₗ [ σ ]) l teᵣ end p₁ p₂)
                                         (cong-ops-chain-var-z (teₗ [ σ ]) l teᵣ end p₁ p₂)
-... | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ , B) end
+... | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ , B) end
                                         (cong-ops-chain-ctx-, (teₗ [ σ ]) l teᵣ end p₁ p₂)
                                         (cong-ops-chain-var-z (teₗ [ σ ]) l teᵣ end p₁ p₂)
 cong-ops-chain-var-z {Γ} {A} {Δ} {B}
                      teₗ end              teᵣ (_⨟_ {kndᵣ} τ r)
                      p₁ p₂ with kndᵣ
-... | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                         (cong-ops-chain-ctx-, teₗ end (teᵣ [ τ ]) r p₁ p₂)
                                         (cong-ops-chain-var-z teₗ end (teᵣ [ τ ]) r p₁ p₂)
-... | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                         (cong-ops-chain-ctx-, teₗ end (teᵣ [ τ ]) r p₁ p₂)
                                         (cong-ops-chain-var-z teₗ end (teᵣ [ τ ]) r p₁ p₂)
-... | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ , A) end (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                         (cong-ops-chain-ctx-, teₗ end (teᵣ [ τ ]) r p₁ p₂)
                                         (cong-ops-chain-var-z teₗ end (teᵣ [ τ ]) r p₁ p₂)
 cong-ops-chain-var-z {Γ} {A} {Δ} {B}
                      teₗ (_⨟_ {kndₗ} σ l) teᵣ (_⨟_ {kndᵣ} τ r)
                      p₁ p₂ with kndₗ | kndᵣ
-... | Wkn | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Wkn | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Sub | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Sub | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Rew | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Rew | Wkn = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Wkn | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Wkn | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Sub | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Sub | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Rew | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Rew | Sub = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Wkn | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Wkn | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Sub | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Sub | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
-... | Rew | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ tele teₗ σ ]) l (teᵣ [ τ ] , B [ tele teᵣ τ ]) r
+... | Rew | Rew = cong-ops-chain-var⊎trm-inj₁ (teₗ [ σ ] , A [ σ ⧺ teₗ ]) l (teᵣ [ τ ] , B [ τ ⧺ teᵣ ]) r
                                               (cong-ops-chain-ctx-, (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
                                               (cong-ops-chain-var-z (teₗ [ σ ]) l (teᵣ [ τ ]) r p₁ p₂)
 
@@ -309,10 +309,10 @@ cong-ops-chain-typ-Π
   → {Δ : Ctx} {B : Typ Δ} {G : Typ (Δ , B)}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → F [ tele (teₗ , A) cₗ ] ≅ G [ tele (teᵣ , B) cᵣ ]
-  → Π A F [ tele teₗ cₗ ] ≅ Π B G [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → F [ cₗ ⧺ (teₗ , A) ] ≅ G [ cᵣ ⧺ (teᵣ , B) ]
+  → Π A F [ cₗ ⧺ teₗ ] ≅ Π B G [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-typ-Π teₗ end     teᵣ end     = ≅-typ-Π
 cong-ops-chain-typ-Π teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-typ-Π (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-typ-Π teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-typ-Π teₗ         end (teᵣ [ τ ]) r
@@ -323,8 +323,8 @@ cong-ops-chain-typ-U
   → {Δ : Ctx}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → U [ tele teₗ cₗ ] ≅ U [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → U [ cₗ ⧺ teₗ ] ≅ U [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-typ-U teₗ end     teᵣ end     = ≅-typ-U
 cong-ops-chain-typ-U teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-typ-U (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-typ-U teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-typ-U teₗ         end (teᵣ [ τ ]) r
@@ -335,9 +335,9 @@ cong-ops-chain-typ-E
   → {Δ : Ctx} {u : Trm Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → t [ tele teₗ cₗ ] ≅ u [ tele teᵣ cᵣ ]
-  → E t [ tele teₗ cₗ ] ≅ E u [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → t [ cₗ ⧺ teₗ ] ≅ u [ cᵣ ⧺ teᵣ ]
+  → E t [ cₗ ⧺ teₗ ] ≅ E u [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-typ-E teₗ end     teᵣ end     = ≅-typ-E
 cong-ops-chain-typ-E teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-typ-E (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-typ-E teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-typ-E teₗ         end (teᵣ [ τ ]) r
@@ -348,19 +348,18 @@ cong-ops-chain-trm-`
   → {Δ : Ctx} {B : Typ Δ} {w : Var Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → v [ tele teₗ cₗ ] ≅ w [ tele teᵣ cᵣ ]
-  → ` A v [ tele teₗ cₗ ] ≅ ` B w [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → v [ cₗ ⧺ teₗ ] ≅ w [ cᵣ ⧺ teᵣ ]
+  → ` A v [ cₗ ⧺ teₗ ] ≅ ` B w [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-trm-` teₗ end     teᵣ end     p₁ p₂ p₃ = ≅-trm-` p₁ p₂ (inj-var⊎trm-inj₁ p₁ p₃)
 cong-ops-chain-trm-` {Γ} {A} {v} {Δ} {B} {w}
                      teₗ (σ ⨟ l) teᵣ end     p₁ p₂ p₃ =
   begin
-    opres^into (v [ tele teₗ σ ]) (A [ tele teₗ σ ]) [
-    tele-ops-chain (teₗ [ σ ]) l ]
-  ≅⟨ ops-chain-opres^into (v [ tele teₗ σ ]) (A [ tele teₗ σ ]) (tele-ops-chain (teₗ [ σ ]) l) ⟩
-    opres^into (into-var⊎trm (v [ tele teₗ σ ]) [ tele-ops-chain (teₗ [ σ ]) l ])
-               (A [ tele teₗ σ ] [ tele-ops-chain (teₗ [ σ ]) l ])
+    opres^into (v [ σ ⧺ teₗ ]) (A [ σ ⧺ teₗ ]) [ l ⧺ (teₗ [ σ ]) ]
+  ≅⟨ ops-chain-opres^into (v [ σ ⧺ teₗ ]) (A [ σ ⧺ teₗ ]) (l ⧺ (teₗ [ σ ])) ⟩
+    opres^into (into-var⊎trm (v [ σ ⧺ teₗ ]) [ l ⧺ (teₗ [ σ ]) ])
+               (A [ σ ⧺ teₗ ] [ l ⧺ (teₗ [ σ ]) ])
   ≅⟨ ≅-opres^into p₁ p₃ p₂ ⟩
     ` B w
   ∎
@@ -369,26 +368,26 @@ cong-ops-chain-trm-` {Γ} {A} {v} {Δ} {B} {w}
   begin
     ` A v
   ≅⟨ ≅-opres^into p₁ p₃ p₂ ⟩
-    opres^into (into-var⊎trm (w [ tele teᵣ τ ]) [ tele-ops-chain (teᵣ [ τ ]) r ])
-               (B [ tele teᵣ τ ] [ tele-ops-chain (teᵣ [ τ ]) r ])
-  ≅⟨ ops-chain-opres^into (w [ tele teᵣ τ ]) (B [ tele teᵣ τ ]) (tele-ops-chain (teᵣ [ τ ]) r) ⟨
-    opres^into (w [ tele teᵣ τ ]) (B [ tele teᵣ τ ])
-    [ tele-ops-chain (teᵣ [ τ ]) r ]
+    opres^into (into-var⊎trm (w [ τ ⧺ teᵣ ]) [ r ⧺ (teᵣ [ τ ]) ])
+               (B [ τ ⧺ teᵣ ] [ r ⧺ (teᵣ [ τ ]) ])
+  ≅⟨ ops-chain-opres^into (w [ τ ⧺ teᵣ ]) (B [ τ ⧺ teᵣ ]) (r ⧺ (teᵣ [ τ ])) ⟨
+    opres^into (w [ τ ⧺ teᵣ ]) (B [ τ ⧺ teᵣ ])
+    [ r ⧺ (teᵣ [ τ ]) ]
   ∎
 cong-ops-chain-trm-` {Γ} {A} {v} {Δ} {B} {w}
                      teₗ (σ ⨟ l) teᵣ (τ ⨟ r) p₁ p₂ p₃ =
   begin
-    opres^into (v [ tele teₗ σ ]) (A [ tele teₗ σ ])
-    [ tele-ops-chain (teₗ [ σ ]) l ]
-  ≅⟨ ops-chain-opres^into (v [ tele teₗ σ ]) (A [ tele teₗ σ ]) (tele-ops-chain (teₗ [ σ ]) l) ⟩
-    opres^into (into-var⊎trm (v [ tele teₗ σ ]) [ tele-ops-chain (teₗ [ σ ]) l ])
-               (A [ tele teₗ σ ] [ tele-ops-chain (teₗ [ σ ]) l ])
+    opres^into (v [ σ ⧺ teₗ ]) (A [ σ ⧺ teₗ ])
+    [ l ⧺ (teₗ [ σ ]) ]
+  ≅⟨ ops-chain-opres^into (v [ σ ⧺ teₗ ]) (A [ σ ⧺ teₗ ]) (l ⧺ (teₗ [ σ ])) ⟩
+    opres^into (into-var⊎trm (v [ σ ⧺ teₗ ]) [ l ⧺ (teₗ [ σ ]) ])
+               (A [ σ ⧺ teₗ ] [ l ⧺ (teₗ [ σ ]) ])
   ≅⟨ ≅-opres^into p₁ p₃ p₂ ⟩
-    opres^into (into-var⊎trm (w [ tele teᵣ τ ]) [ tele-ops-chain (teᵣ [ τ ]) r ])
-               (B [ tele teᵣ τ ] [ tele-ops-chain (teᵣ [ τ ]) r ])
-  ≅⟨ ops-chain-opres^into (w [ tele teᵣ τ ]) (B [ tele teᵣ τ ]) (tele-ops-chain (teᵣ [ τ ]) r) ⟨
-    opres^into (w [ tele teᵣ τ ]) (B [ tele teᵣ τ ])
-    [ tele-ops-chain (teᵣ [ τ ]) r ]
+    opres^into (into-var⊎trm (w [ τ ⧺ teᵣ ]) [ r ⧺ (teᵣ [ τ ]) ])
+               (B [ τ ⧺ teᵣ ] [ r ⧺ (teᵣ [ τ ]) ])
+  ≅⟨ ops-chain-opres^into (w [ τ ⧺ teᵣ ]) (B [ τ ⧺ teᵣ ]) (r ⧺ (teᵣ [ τ ])) ⟨
+    opres^into (w [ τ ⧺ teᵣ ]) (B [ τ ⧺ teᵣ ])
+    [ r ⧺ (teᵣ [ τ ]) ]
   ∎
 
 cong-ops-chain-trm-ƛ
@@ -396,11 +395,11 @@ cong-ops-chain-trm-ƛ
   → {Δ : Ctx} {B : Typ Δ} {G : Typ (Δ , B)} {g : Trm (Δ , B)}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → F [ tele (teₗ , A) cₗ ] ≅ G [ tele (teᵣ , B) cᵣ ]
-  → f [ tele (teₗ , A) cₗ ] ≅ g [ tele (teᵣ , B) cᵣ ]
-  → ƛ A F f [ tele teₗ cₗ ] ≅ ƛ B G g [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → F [ cₗ ⧺ (teₗ , A) ] ≅ G [ cᵣ ⧺ (teᵣ , B) ]
+  → f [ cₗ ⧺ (teₗ , A) ] ≅ g [ cᵣ ⧺ (teᵣ , B) ]
+  → ƛ A F f [ cₗ ⧺ teₗ ] ≅ ƛ B G g [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-trm-ƛ teₗ end     teᵣ end     = ≅-trm-ƛ
 cong-ops-chain-trm-ƛ teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-trm-ƛ (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-trm-ƛ teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-trm-ƛ teₗ         end (teᵣ [ τ ]) r
@@ -411,12 +410,12 @@ cong-ops-chain-trm-·
   → {Δ : Ctx} {B : Typ Δ} {G : Typ (Δ , B)} {g : Trm Δ} {u : Trm Δ}
   → {Θ : Ctx} (teₗ : Telescope Θ Γ) (cₗ : OpsChain Θ)
   → {Ξ : Ctx} (teᵣ : Telescope Ξ Δ) (cᵣ : OpsChain Ξ)
-  → Γ [ tele teₗ cₗ ] ≅ Δ [ tele teᵣ cᵣ ]
-  → A [ tele teₗ cₗ ] ≅ B [ tele teᵣ cᵣ ]
-  → F [ tele (teₗ , A) cₗ ] ≅ G [ tele (teᵣ , B) cᵣ ]
-  → f [ tele teₗ cₗ ] ≅ g [ tele teᵣ cᵣ ]
-  → t [ tele teₗ cₗ ] ≅ u [ tele teᵣ cᵣ ]
-  → · A F f t [ tele teₗ cₗ ] ≅ · B G g u [ tele teᵣ cᵣ ]
+  → Γ [ cₗ ⧺ teₗ ] ≅ Δ [ cᵣ ⧺ teᵣ ]
+  → A [ cₗ ⧺ teₗ ] ≅ B [ cᵣ ⧺ teᵣ ]
+  → F [ cₗ ⧺ (teₗ , A) ] ≅ G [ cᵣ ⧺ (teᵣ , B) ]
+  → f [ cₗ ⧺ teₗ ] ≅ g [ cᵣ ⧺ teᵣ ]
+  → t [ cₗ ⧺ teₗ ] ≅ u [ cᵣ ⧺ teᵣ ]
+  → · A F f t [ cₗ ⧺ teₗ ] ≅ · B G g u [ cᵣ ⧺ teᵣ ]
 cong-ops-chain-trm-· teₗ end     teᵣ end     = ≅-trm-·
 cong-ops-chain-trm-· teₗ (σ ⨟ l) teᵣ end     = cong-ops-chain-trm-· (teₗ [ σ ]) l   teᵣ         end
 cong-ops-chain-trm-· teₗ end     teᵣ (τ ⨟ r) = cong-ops-chain-trm-· teₗ         end (teᵣ [ τ ]) r

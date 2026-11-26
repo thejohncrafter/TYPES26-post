@@ -1,10 +1,10 @@
-module TT.SyntacticLemmas.NxtRew where
+module TT.Commutation.NxtRew where
 
 open import Relation.Binary.HeterogeneousEquality using (_≅_; refl)
 open Relation.Binary.HeterogeneousEquality.≅-Reasoning
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 
-open import TT.SyntacticLemmas.GenericLemma
+open import TT.Commutation.GenericLemma
 
 private
   data Data : (Γ : Ctx) → Set where
@@ -32,16 +32,16 @@ nxt-rew-ctx
   : (Δ : Ctx)
   → {Γ : Ctx} (σ : Ops Rew Γ) (T : Typ Γ)
   → (te : Telescope Γ Δ)
-  → Δ [ tele te (wkn T) ] [ tele (te [ wkn T ]) (σ , T)     ]
-  ≅ Δ [ tele te σ       ] [ tele (te [ σ ]) (wkn (T [ σ ])) ]
+  → Δ [ wkn T ⧺ te ] [ (σ , T) ⧺ (te [ wkn T ]) ]
+  ≅ Δ [ σ     ⧺ te ] [ wkn (T [ σ ]) ⧺ (te [ σ ]) ]
 nxt-rew-ctx Δ σ T te = Lemmas.generic-lemma-ctx (mk σ T) Δ te
 
 nxt-rew-var
   : {Δ : Ctx} (v : Var Δ)
   → {Γ : Ctx} (σ : Ops Rew Γ) (T : Typ Γ)
   → (te : Telescope Γ Δ)
-  → v [ tele te (wkn T) ] [ tele (te [ wkn T ]) (σ , T)     ]
-  ≅ v [ tele te σ       ] [ tele (te [ σ ]) (wkn (T [ σ ])) ]
+  → v [ wkn T ⧺ te ] [ (σ , T) ⧺ (te [ wkn T ]) ]
+  ≅ v [ σ     ⧺ te ] [ wkn (T [ σ ]) ⧺ (te [ σ ]) ]
 nxt-rew-var v σ T te =
   inj-var⊎trm-inj₁ (nxt-rew-ctx _ σ T te)
                    (Lemmas.generic-lemma-var (mk σ T) v te)
@@ -50,22 +50,22 @@ nxt-rew-typ
   : {Δ : Ctx} (A : Typ Δ)
   → {Γ : Ctx} (σ : Ops Rew Γ) (T : Typ Γ)
   → (te : Telescope Γ Δ)
-  → A [ tele te (wkn T) ] [ tele (te [ wkn T ]) (σ , T)     ]
-  ≅ A [ tele te σ       ] [ tele (te [ σ ]) (wkn (T [ σ ])) ]
+  → A [ wkn T ⧺ te ] [ (σ , T) ⧺ (te [ wkn T ]) ]
+  ≅ A [ σ     ⧺ te ] [ wkn (T [ σ ]) ⧺ (te [ σ ]) ]
 nxt-rew-typ A σ T te = Lemmas.generic-lemma-typ (mk σ T) A te
 
 nxt-rew-trm
   : {Δ : Ctx} (t : Trm Δ)
   → {Γ : Ctx} (σ : Ops Rew Γ) (T : Typ Γ)
   → (te : Telescope Γ Δ)
-  → t [ tele te (wkn T) ] [ tele (te [ wkn T ]) (σ , T)     ]
-  ≅ t [ tele te σ       ] [ tele (te [ σ ]) (wkn (T [ σ ])) ]
+  → t [ wkn T ⧺ te ] [ (σ , T) ⧺ (te [ wkn T ]) ]
+  ≅ t [ σ     ⧺ te ] [ wkn (T [ σ ]) ⧺ (te [ σ ]) ]
 nxt-rew-trm t σ T te = Lemmas.generic-lemma-trm (mk σ T) t te
 
 nxt-rew-var⊎trm
   : {Δ : Ctx} (x : Var Δ ⊎ Trm Δ)
   → {Γ : Ctx} (σ : Ops Rew Γ) (T : Typ Γ)
   → (te : Telescope Γ Δ)
-  → x [ tele te (wkn T) ] [ tele (te [ wkn T ]) (σ , T)     ]
-  ≅ x [ tele te σ       ] [ tele (te [ σ ]) (wkn (T [ σ ])) ]
+  → x [ wkn T ⧺ te ] [ (σ , T) ⧺ (te [ wkn T ]) ]
+  ≅ x [ σ     ⧺ te ] [ wkn (T [ σ ]) ⧺ (te [ σ ]) ]
 nxt-rew-var⊎trm x σ T te = Lemmas.generic-lemma-var⊎trm (mk σ T) x te

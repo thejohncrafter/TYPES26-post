@@ -14,7 +14,7 @@ open import TT.Typing
 open import TT.HEqLemmas
 open import TT.Telescope
 open import TT.OpsChain
-open import TT.SyntacticLemmas
+open import TT.Commutation
 
 private
   typ-≡-of-≅

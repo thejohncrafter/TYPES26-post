@@ -1,4 +1,4 @@
-module TT.SyntacticLemmas.GenericLemma where
+module TT.Commutation.GenericLemma where
 
 open import Relation.Binary.HeterogeneousEquality using (_≅_; refl)
 open Relation.Binary.HeterogeneousEquality.≅-Reasoning
@@ -25,10 +25,10 @@ record GenericLemmaInfo (LemmaData : (Γ : Ctx) → Set) : Set where
     case-s-te : (Γ : Ctx) (dta : LemmaData Γ)
               → (Δ : Ctx) (A : Typ Δ) (v : Var Δ)
               → (te : Telescope Γ Δ)
-              → Δ [ tele te (lhs dta) ] ≅ Δ [ tele te (rhs dta) ]
-              → A [ tele te (lhs dta) ] ≅ A [ tele te (rhs dta) ]
-              → v [ tele te (lhs dta) ] ≅ v [ tele te (rhs dta) ]
-              → s v [ tele (te , A) (lhs dta) ] ≅ s v [ tele (te , A) (rhs dta) ]
+              → Δ [ lhs dta ⧺ te ] ≅ Δ [ rhs dta ⧺ te ]
+              → A [ lhs dta ⧺ te ] ≅ A [ rhs dta ⧺ te ]
+              → v [ lhs dta ⧺ te ] ≅ v [ rhs dta ⧺ te ]
+              → s v [ lhs dta ⧺ (te , A) ] ≅ s v [ rhs dta ⧺ (te , A) ]
 
 open GenericLemmaInfo public
 
@@ -41,46 +41,46 @@ module MkGenericLemmas
     : {Γ : Ctx} (dta : LemmaData Γ)
     → (Δ : Ctx)
     → (te : Telescope Γ Δ)
-    → Δ [ tele te (info .lhs dta) ]
-    ≅ Δ [ tele te (info .rhs dta) ]
+    → Δ [ info .lhs dta ⧺ te ]
+    ≅ Δ [ info .rhs dta ⧺ te ]
 
   generic-lemma-var
     : {Γ : Ctx} (dta : LemmaData Γ)
     → {Δ : Ctx} (v : Var Δ)
     → (te : Telescope Γ Δ)
-    → v [ tele te (info .lhs dta) ]
-    ≅ v [ tele te (info .rhs dta) ]
+    → v [ info .lhs dta ⧺ te ]
+    ≅ v [ info .rhs dta ⧺ te ]
 
   generic-lemma-typ
     : {Γ : Ctx} (dta : LemmaData Γ)
     → {Δ : Ctx} (A : Typ Δ)
     → (te : Telescope Γ Δ)
-    → A [ tele te (info .lhs dta) ]
-    ≅ A [ tele te (info .rhs dta) ]
+    → A [ info .lhs dta ⧺ te ]
+    ≅ A [ info .rhs dta ⧺ te ]
 
   generic-lemma-trm
     : {Γ : Ctx} (dta : LemmaData Γ)
     → {Δ : Ctx} (t : Trm Δ)
     → (te : Telescope Γ Δ)
-    → t [ tele te (info .lhs dta) ]
-    ≅ t [ tele te (info .rhs dta) ]
+    → t [ info .lhs dta ⧺ te ]
+    ≅ t [ info .rhs dta ⧺ te ]
 
   generic-lemma-var⊎trm
     : {Γ : Ctx} (dta : LemmaData Γ)
     → {Δ : Ctx} (x : Var Δ ⊎ Trm Δ)
     → (te : Telescope Γ Δ)
-    → x [ tele te (info .lhs dta) ]
-    ≅ x [ tele te (info .rhs dta) ]
+    → x [ info .lhs dta ⧺ te ]
+    ≅ x [ info .rhs dta ⧺ te ]
 
   generic-lemma-ctx dta Γ 𝟙 =
     begin
-      Γ [ tele 𝟙 (info .lhs dta) ]
+      Γ [ info .lhs dta ⧺ 𝟙 ]
     ≅⟨ ≅-ops-chain-ctx refl (tele-ops-chain-𝟙 (info .lhs dta)) ⟩
-      Γ [ (info .lhs dta) ]
+      Γ [ info .lhs dta ]
     ≅⟨ info .case-Γ-𝟙 Γ dta ⟩
-      Γ [ (info .rhs dta) ]
+      Γ [ info .rhs dta ]
     ≅⟨ ≅-ops-chain-ctx refl (tele-ops-chain-𝟙 (info .rhs dta)) ⟨
-      Γ [ tele 𝟙 (info .rhs dta) ]
+      Γ [ info .rhs dta ⧺ 𝟙 ]
     ∎
   generic-lemma-ctx dta (Δ , A) (te , A) =
     cong-ops-chain-ctx-,
@@ -90,23 +90,23 @@ module MkGenericLemmas
 
   generic-lemma-var dta {Δ , A} z 𝟙 =
     begin
-      z [ tele 𝟙 (info .lhs dta) ]
+      z [ info .lhs dta ⧺ 𝟙 ]
     ≅⟨ ≅-ops-chain-var refl refl (tele-ops-chain-𝟙 (info .lhs dta)) ⟩
-      z [ (info .lhs dta) ]
+      z [ info .lhs dta ]
     ≅⟨ info .case-z-𝟙 Δ A dta ⟩
-      z [ (info .rhs dta) ]
+      z [ info .rhs dta ]
     ≅⟨ ≅-ops-chain-var refl refl (tele-ops-chain-𝟙 (info .rhs dta)) ⟨
-      z [ tele 𝟙 (info .rhs dta) ]
+      z [ info .rhs dta ⧺ 𝟙 ]
     ∎
   generic-lemma-var dta {Δ , A} (s v) 𝟙 =
     begin
-      s v [ tele 𝟙 (info .lhs dta) ]
+      s v [ info .lhs dta ⧺ 𝟙 ]
     ≅⟨ ≅-ops-chain-var refl refl (tele-ops-chain-𝟙 (info .lhs dta)) ⟩
-      s v [ (info .lhs dta) ]
+      s v [ info .lhs dta ]
     ≅⟨ info .case-s-𝟙 Δ A dta v ⟩
-      s v [ (info .rhs dta) ]
+      s v [ info .rhs dta ]
     ≅⟨ ≅-ops-chain-var refl refl (tele-ops-chain-𝟙 (info .rhs dta)) ⟨
-      s v [ tele 𝟙 (info .rhs dta) ]
+      s v [ info .rhs dta ⧺ 𝟙 ]
     ∎
   generic-lemma-var dta {Δ , A} z (te , A) =
     cong-ops-chain-var-z

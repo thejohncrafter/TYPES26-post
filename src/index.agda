@@ -9,8 +9,8 @@ open import TT.HEqLemmas
 open import TT.Telescope
 open import TT.OpsChain
 
-open import TT.SyntacticLemmas.GenericLemma
-open import TT.SyntacticLemmas
+open import TT.Commutation.GenericLemma
+open import TT.Commutation
 
 open import TT.OpsAdmissibility
 

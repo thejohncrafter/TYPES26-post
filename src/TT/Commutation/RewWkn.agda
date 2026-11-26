@@ -1,10 +1,10 @@
-module TT.SyntacticLemmas.RewWkn where
+module TT.Commutation.RewWkn where
 
 open import Relation.Binary.HeterogeneousEquality using (_≅_; refl)
 open Relation.Binary.HeterogeneousEquality.≅-Reasoning
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 
-open import TT.SyntacticLemmas.GenericLemma
+open import TT.Commutation.GenericLemma
 
 private
   data Data : (Γ : Ctx) → Set where
@@ -33,16 +33,16 @@ rew-wkn-ctx
   : (Δ : Ctx)
   → {Γ : Ctx} (σ : Ops Wkn Γ) (T₁ T₂ : Typ Γ)
   → (te : Telescope (Γ , T₁) Δ)
-  → Δ [ tele te (rew T₁ T₂) ] [ tele (te [ rew T₁ T₂ ]) (σ , T₂) ]
-  ≅ Δ [ tele te (σ , T₁)    ] [ tele (te [ σ , T₁ ]) (rew (T₁ [ σ ]) (T₂ [ σ ])) ]
+  → Δ [ rew T₁ T₂ ⧺ te ] [ (σ , T₂) ⧺ (te [ rew T₁ T₂ ]) ]
+  ≅ Δ [ (σ , T₁)  ⧺ te ] [ rew (T₁ [ σ ]) (T₂ [ σ ]) ⧺ (te [ σ , T₁ ]) ]
 rew-wkn-ctx Δ σ T₁ T₂ te = Lemmas.generic-lemma-ctx (mk σ T₁ T₂) Δ te
 
 rew-wkn-var
   : {Δ : Ctx} (v : Var Δ)
   → {Γ : Ctx} (σ : Ops Wkn Γ) (T₁ T₂ : Typ Γ)
   → (te : Telescope (Γ , T₁) Δ)
-  → v [ tele te (rew T₁ T₂) ] [ tele (te [ rew T₁ T₂ ]) (σ , T₂) ]
-  ≅ v [ tele te (σ , T₁)    ] [ tele (te [ σ , T₁ ]) (rew (T₁ [ σ ]) (T₂ [ σ ])) ]
+  → v [ rew T₁ T₂ ⧺ te ] [ (σ , T₂) ⧺ (te [ rew T₁ T₂ ]) ]
+  ≅ v [ (σ , T₁)  ⧺ te ] [ rew (T₁ [ σ ]) (T₂ [ σ ]) ⧺ (te [ σ , T₁ ]) ]
 rew-wkn-var v σ T₁ T₂ te =
   inj-var⊎trm-inj₁ (rew-wkn-ctx _ σ T₁ T₂ te)
                    (Lemmas.generic-lemma-var (mk σ T₁ T₂) v te)
@@ -51,22 +51,22 @@ rew-wkn-typ
   : {Δ : Ctx} (A : Typ Δ)
   → {Γ : Ctx} (σ : Ops Wkn Γ) (T₁ T₂ : Typ Γ)
   → (te : Telescope (Γ , T₁) Δ)
-  → A [ tele te (rew T₁ T₂) ] [ tele (te [ rew T₁ T₂ ]) (σ , T₂) ]
-  ≅ A [ tele te (σ , T₁)    ] [ tele (te [ σ , T₁ ]) (rew (T₁ [ σ ]) (T₂ [ σ ])) ]
+  → A [ rew T₁ T₂ ⧺ te ] [ (σ , T₂) ⧺ (te [ rew T₁ T₂ ]) ]
+  ≅ A [ (σ , T₁)  ⧺ te ] [ rew (T₁ [ σ ]) (T₂ [ σ ]) ⧺ (te [ σ , T₁ ]) ]
 rew-wkn-typ A σ T₁ T₂ te = Lemmas.generic-lemma-typ (mk σ T₁ T₂) A te
 
 rew-wkn-trm
   : {Δ : Ctx} (t : Trm Δ)
   → {Γ : Ctx} (σ : Ops Wkn Γ) (T₁ T₂ : Typ Γ)
   → (te : Telescope (Γ , T₁) Δ)
-  → t [ tele te (rew T₁ T₂) ] [ tele (te [ rew T₁ T₂ ]) (σ , T₂) ]
-  ≅ t [ tele te (σ , T₁)    ] [ tele (te [ σ , T₁ ]) (rew (T₁ [ σ ]) (T₂ [ σ ])) ]
+  → t [ rew T₁ T₂ ⧺ te ] [ (σ , T₂) ⧺ (te [ rew T₁ T₂ ]) ]
+  ≅ t [ (σ , T₁)  ⧺ te ] [ rew (T₁ [ σ ]) (T₂ [ σ ]) ⧺ (te [ σ , T₁ ]) ]
 rew-wkn-trm t σ T₁ T₂ te = Lemmas.generic-lemma-trm (mk σ T₁ T₂) t te
 
 rew-wkn-var⊎trm
   : {Δ : Ctx} (x : Var Δ ⊎ Trm Δ)
   → {Γ : Ctx} (σ : Ops Wkn Γ) (T₁ T₂ : Typ Γ)
   → (te : Telescope (Γ , T₁) Δ)
-  → x [ tele te (rew T₁ T₂) ] [ tele (te [ rew T₁ T₂ ]) (σ , T₂) ]
-  ≅ x [ tele te (σ , T₁)    ] [ tele (te [ σ , T₁ ]) (rew (T₁ [ σ ]) (T₂ [ σ ])) ]
+  → x [ rew T₁ T₂ ⧺ te ] [ (σ , T₂) ⧺ (te [ rew T₁ T₂ ]) ]
+  ≅ x [ (σ , T₁)  ⧺ te ] [ rew (T₁ [ σ ]) (T₂ [ σ ]) ⧺ (te [ σ , T₁ ]) ]
 rew-wkn-var⊎trm x σ T₁ T₂ te = Lemmas.generic-lemma-var⊎trm (mk σ T₁ T₂) x te
