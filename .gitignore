@@ -1,0 +1,55 @@
+.agda-lib
+notes
+src
+
+## nix shell
+shell.nix
+
+## Agda
+*.agdai
+*.agda~
+_build
+
+#LIPIcs specific
+*.vtc
+
+## Core latex/pdflatex auxiliary files:
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+*.ptb
+
+## Don't push compiled latex
+notes/*.dvi
+notes/*.pdf
+
+## beamer
+*.nav
+*.pre
+*.snm
+*.vrb
+
+## latexmk
+*.fdb_latexmk
+
+## bibliography
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+## xcolor
+*.xcp
+
